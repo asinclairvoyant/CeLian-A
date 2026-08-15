@@ -1,0 +1,8 @@
+{
+  "chosen_feature_set": "P_rho_strategy",
+  "chosen_b": 1.1,
+  "chosen_alpha": 0.01,
+  "training_batteries": 40,
+  "test_batteries": 9,
+  "selection": "minimum battery-LOOCV RMSE"
+}

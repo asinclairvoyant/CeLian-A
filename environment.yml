@@ -1,0 +1,19 @@
+name: data-analysis
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - jupyterlab
+  - matplotlib
+  - numpy
+  - openpyxl
+  - pandas
+  - pdfplumber
+  - plotly
+  - pymupdf
+  - pypdf
+  - scikit-learn
+  - scipy
+  - seaborn
+  - statsmodels
+
