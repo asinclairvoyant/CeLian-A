@@ -11,6 +11,7 @@ from pathlib import Path
 import json
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression, Ridge
@@ -18,15 +19,26 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.preprocessing import StandardScaler
 
 
-OUT = Path("q3_results")
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "q3_results"
 OUT.mkdir(exist_ok=True)
-DATA = pd.read_csv("cycle_train.csv")
-SUMMARY = pd.read_csv("battery_summary.csv")
+DATA = pd.read_csv(ROOT / "csv" / "cycle_train.csv")
+SUMMARY = pd.read_csv(ROOT / "csv" / "battery_summary.csv")
 TRAIN_IDS = SUMMARY.loc[SUMMARY.prediction_test.eq(0), "battery_id"].tolist()
 TEST_IDS = SUMMARY.loc[SUMMARY.prediction_test.eq(1), "battery_id"].tolist()
 B_GRID = np.round(np.arange(0.40, 1.81, 0.05), 2)
 ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
 TARGET_CACHE = {}
+
+ZH_FONT = "Droid Sans Fallback"
+for font_path in (
+    Path("/mnt/c/Windows/Fonts/simhei.ttf"),
+    Path("/mnt/c/Windows/Fonts/msyh.ttc"),
+):
+    if font_path.exists():
+        font_manager.fontManager.addfont(font_path)
+        ZH_FONT = font_manager.FontProperties(fname=font_path).get_name()
+        break
 
 
 def row_at(group, cycle, col):
@@ -295,15 +307,21 @@ plt.close(fig)
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), constrained_layout=True)
 wc = pd.DataFrame(window_rows)
-axes[0].plot(wc.cutoff, wc.MAE, "o-", label="MAE")
-axes[0].plot(wc.cutoff, wc.RMSE, "s-", label="RMSE")
-axes[0].set_xlabel("Early-cycle cutoff N"); axes[0].set_ylabel("SOH error")
-axes[0].set_title("Effect of early-data length"); axes[0].legend(); axes[0].grid(alpha=.25)
+axes[0].plot(wc.cutoff, wc.MAE, "o-", label="平均绝对误差 MAE")
+axes[0].plot(wc.cutoff, wc.RMSE, "s-", label="均方根误差 RMSE")
+axes[0].set_xlabel("早期循环截断点 N", fontfamily=ZH_FONT)
+axes[0].set_ylabel("SOH预测误差", fontfamily=ZH_FONT)
+axes[0].set_title("(a) Effect of early-data length")
+left_legend = axes[0].legend()
+for item in left_legend.get_texts():
+    item.set_fontfamily(ZH_FONT)
+axes[0].grid(alpha=.25)
 ab = pd.DataFrame(ablation_rows)
 axes[1].bar(np.arange(len(ab)), ab.RMSE, color="#4C78A8")
 axes[1].set_xticks(np.arange(len(ab)), ["Q", "Q+IR", "P: Q+IR+t", "P+rho",
                                             "P+strategy", "P+rho+strategy"], rotation=25)
-axes[1].set_ylabel("LOOCV RMSE"); axes[1].set_title("Feature ablation at N=150")
+axes[1].set_ylabel("留一交叉验证均方根误差 LOOCV-RMSE", fontfamily=ZH_FONT)
+axes[1].set_title("(b) Feature ablation at N=150")
 axes[1].grid(axis="y", alpha=.25)
 fig.savefig(OUT / "validation_and_ablation.png", dpi=300, bbox_inches="tight")
 plt.close(fig)

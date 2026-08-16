@@ -9,6 +9,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.text import Text
@@ -18,6 +19,16 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "Chinese_pic"
 OUT.mkdir(exist_ok=True)
 
+ZH_FONT = "Droid Sans Fallback"
+for font_path in (
+    Path("/mnt/c/Windows/Fonts/simhei.ttf"),
+    Path("/mnt/c/Windows/Fonts/msyh.ttc"),
+):
+    if font_path.exists():
+        font_manager.fontManager.addfont(font_path)
+        ZH_FONT = font_manager.FontProperties(fname=font_path).get_name()
+        break
+
 EXACT = {
     "Cycle": "循环次数", "Battery ID": "电池编号", "Battery": "电池",
     "Charging policy": "充电策略", "Policy": "策略", "Observed points": "实测点",
@@ -25,7 +36,7 @@ EXACT = {
     "Mean charging time": "平均充电时间（分钟）", "Mean charge time": "平均充电时间（分钟）",
     "Observed mean charge time (min)": "实测平均充电时间（分钟）",
     "Predicted charge time (min)": "预测充电时间（分钟）",
-    "Mean SOH_smooth": "平均平滑健康状态", "SOH_smooth": "平滑健康状态",
+    "Mean SOH_smooth": "平均平滑健康状态", "SOH_smooth": "平滑后SOH",
     "MAE": "平均绝对误差", "RMSE": "均方根误差", "LOOCV RMSE": "留一交叉验证均方根误差",
     "Observed 1-150": "第1–150循环实测值", "Predicted 151-200": "第151–200循环预测值",
     "95% bootstrap CI": "95% Bootstrap置信区间", "observed policies": "实测策略",
@@ -37,6 +48,8 @@ EXACT = {
     "lowest degradation": "最低衰减策略",
     r"Observed degradation $D\times10^5$": "实测衰减 D×10⁵",
     r"Degradation $D\times10^5$": "衰减 D×10⁵",
+    "Degradation metric 10⁵ρ": "衰减指标10⁵ρ",
+    "Policy (ordered by mean degradation)": "充电策略（按平均衰减排序）",
     "Charging-time trajectories of 49 batteries\nblue: raw values; red: centered 15-cycle rolling median":
         "49块电池的充电时间变化轨迹\n蓝色：原始值；红色：居中15循环滚动中位数",
     "Low-SOC exposure": "低SOC区间暴露", "High-SOC exposure": "高SOC区间暴露",
@@ -47,7 +60,8 @@ EXACT = {
 REPLACEMENTS = [
     ("Mean Charging Time by Battery", "各电池平均充电时间"),
     ("Mean Charging Time by Policy", "各策略平均充电时间"),
-    ("error bars: SEM", "误差线：均值标准误"),
+    ("Error bars: SEM (standard error of the mean)", "误差棒:均值标准误差SEM"),
+    ("error bars: SEM", "误差棒:均值标准误差SEM"),
     ("Charging time", "充电时间"), ("charging time", "充电时间"),
     ("panel-specific y scale", "各子图纵轴独立缩放"),
     ("Curves of 49 Batteries by Policy", "49块电池按策略分组曲线"),
@@ -100,8 +114,11 @@ def set_text(self, s):
     return _set_text(self, zh(s))
 Text.set_text = set_text
 
-# 用户要求成图不保留任何主标题或子图标题。
+# 用户要求成图不保留主标题或说明性子图标题；电池编号属于必要的子图标识，予以保留。
+_axes_set_title = Axes.set_title
 def _no_axes_title(self, label, *args, **kwargs):
+    if re.fullmatch(r"Battery\s+\d+(?:\s+RMSE=[0-9.]+)?", str(label)):
+        return _axes_set_title(self, zh(label), *args, **kwargs)
     self.title.set_text("")
     return self.title
 Axes.set_title = _no_axes_title
@@ -118,15 +135,18 @@ def savefig(self, fname, *args, **kwargs):
     if target.suffix.lower() != ".png":
         return None
     for item in self.findobj(match=Text):
-        # 拉丁字符使用 DejaVu Sans，汉字自动回退到 Droid Sans Fallback（黑体）。
-        item.set_fontfamily(["DejaVu Sans", "Droid Sans Fallback"])
+        # 中文使用黑体，纯拉丁字符使用 DejaVu Sans。
+        if re.search(r"[\u3400-\u9fff]", item.get_text()):
+            item.set_fontfamily([ZH_FONT, "DejaVu Sans"])
+        else:
+            item.set_fontfamily(["DejaVu Sans", ZH_FONT])
     kwargs.setdefault("facecolor", "white")
     return _fig_savefig(self, target, *args, **kwargs)
 Figure.savefig = savefig
 
 plt.rcParams.update({
     "font.family": "sans-serif",
-    "font.sans-serif": ["DejaVu Sans", "Droid Sans Fallback"],
+    "font.sans-serif": ["DejaVu Sans", ZH_FONT],
     "axes.unicode_minus": False,
 })
 

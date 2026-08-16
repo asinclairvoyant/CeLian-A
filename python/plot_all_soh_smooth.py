@@ -104,7 +104,7 @@ def main() -> None:
     ax.tick_params(axis="both", labelsize=11)
     ax.grid(True, linestyle="--", linewidth=0.6, alpha=0.28)
     ax.legend(
-        handles=legend_handles, title="Policy", loc="center left",
+        handles=legend_handles, title="Charging policy", loc="center left",
         bbox_to_anchor=(1.01, 0.5), frameon=True, fontsize=9, title_fontsize=11,
     )
     ax.margins(x=0.015, y=0.06)
@@ -199,12 +199,12 @@ def main() -> None:
         )
     ax.set_title("Mean SOH_smooth Curves of 9 Policies (Cycle 0-150)", fontsize=18)
     ax.set_xlabel("Cycle", fontsize=14)
-    ax.set_ylabel("Mean SOH_smooth", fontsize=14)
+    ax.set_ylabel("SOH_smooth", fontsize=14)
     ax.set_xlim(0, 150)
     ax.tick_params(axis="both", labelsize=11)
     ax.grid(True, linestyle="--", linewidth=0.6, alpha=0.3)
     ax.legend(
-        title="Policy", loc="center left", bbox_to_anchor=(1.01, 0.5),
+        title="Charging policy", loc="center left", bbox_to_anchor=(1.01, 0.5),
         frameon=True, fontsize=9, title_fontsize=11,
     )
     ax.margins(y=0.06)

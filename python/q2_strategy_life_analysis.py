@@ -285,7 +285,7 @@ fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), constrained_layout=True)
 ordered = policy_stats.set_index("policy").loc[policy_order].reset_index()
 axes[0].boxplot([data.loc[data.policy.eq(p), "rho5"] for p in policy_order],
                 tick_labels=[f"P{i+1}" for i in range(9)], showmeans=True)
-axes[0].set_ylabel(r"Degradation $10^5\rho$")
+axes[0].set_ylabel("Degradation metric 10⁵ρ")
 axes[0].set_xlabel("Policy (ordered by mean degradation)")
 axes[0].set_title(f"Policy comparison: Kruskal-Wallis p={p_kw:.3g}")
 axes[0].grid(axis="y", alpha=.25)
