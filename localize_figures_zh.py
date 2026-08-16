@@ -114,14 +114,11 @@ def set_text(self, s):
     return _set_text(self, zh(s))
 Text.set_text = set_text
 
-# 用户要求成图不保留主标题或说明性子图标题；电池编号属于必要的子图标识，予以保留。
+# 用户要求不生成整图大标题，保留小标题和子图标题。
 _axes_set_title = Axes.set_title
-def _no_axes_title(self, label, *args, **kwargs):
-    if re.fullmatch(r"Battery\s+\d+(?:\s+RMSE=[0-9.]+)?", str(label)):
-        return _axes_set_title(self, zh(label), *args, **kwargs)
-    self.title.set_text("")
-    return self.title
-Axes.set_title = _no_axes_title
+def _keep_axes_title(self, label, *args, **kwargs):
+    return _axes_set_title(self, zh(label), *args, **kwargs)
+Axes.set_title = _keep_axes_title
 
 def _no_suptitle(self, t, **kwargs):
     if getattr(self, "_suptitle", None) is not None:
