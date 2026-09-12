@@ -1,3 +1,4 @@
+"""批量生成附录所需的中文 PNG 图像。"""
 from __future__ import annotations
 
 import re
@@ -15,7 +16,8 @@ from matplotlib.figure import Figure
 from matplotlib.text import Text
 from matplotlib.axes import Axes
 
-ROOT = Path(__file__).resolve().parent
+PYTHON_DIR = Path(__file__).resolve().parent
+ROOT = PYTHON_DIR.parent
 OUT = ROOT / "Chinese_pic"
 OUT.mkdir(exist_ok=True)
 
@@ -72,8 +74,7 @@ REPLACEMENTS = [
     ("Cycle 0-150", "第0–150循环"), ("Cycle 21-150", "第21–150循环"),
     ("Cycle 21-200", "第21–200循环"),
     ("Validation batteries", "验证集电池"), ("test batteries", "测试集电池"),
-    ("Nine test batteries", "9块测试电池"),
-    ("Nine test batteries", "9块测试集电池"), ("power-law forecast", "幂律预测"),
+    ("Nine test batteries", "9块测试电池"), ("power-law forecast", "幂律预测"),
     ("Predicted vs. actual", "预测值与实测值"), ("Predicted", "预测"), ("Actual", "实测"),
     ("Effect of early-data length", "早期数据长度的影响"),
     ("Early-cycle cutoff N", "早期循环截止点 N"), ("SOH error", "健康状态误差"),
@@ -159,21 +160,20 @@ def read_csv(path, *args, **kwargs):
 pd.read_csv = read_csv
 
 SCRIPTS = [
-    "plot_chargetime_sem.py", "plot_chargetime_sem_by_policy.py",
-    "analyze_chargetime_trends.py", "plot_dSOH_rho_by_policy.py",
-    "calculate_dsoh_window130_150.py", "plot_validation_battery_rho_vs_slope.py",
-    "q2_strategy_life_analysis.py", "q2_plot_standardized_soc_effects.py",
-    "plot_q3_validation_40_batteries.py", "q3_battery_life_prediction.py",
-    "q4_multiobjective_optimization.py", "q4_plot_empirical_pareto_zoom.py",
-    "plot_all_soh_smooth.py",
+    "Problem1.1.py", "Plot1.1.py", "Plot1.2.py", "Plot1.3.py", "Plot1.4.py",
+    "Plot1.5.py", "Problem1.2.py", "Plot1.6.py", "Problem1.3.py", "Plot1.7.py",
+    "Problem2.1.py", "Plot2.1.py", "Problem3.1.py", "Plot3.1.py",
+    "Problem4.1.py", "Plot4.1.py", "Plot4.2.py",
 ]
 
 only_script = os.environ.get("LOCALIZE_ONLY")
-for script in SCRIPTS:
+copy_only = os.environ.get("LOCALIZE_COPY_ONLY") == "1"
+os.environ["LOCALIZE_MODE"] = "1"
+for script in [] if copy_only else SCRIPTS:
     if only_script and script != only_script:
         continue
     print(f"正在生成：{script}", flush=True)
-    script_path = ROOT / "python" / script
+    script_path = PYTHON_DIR / script
     runpy.run_path(str(script_path), run_name="__main__")
 
 # 已经完全中文或无文字的图片直接纳入统一输出目录。

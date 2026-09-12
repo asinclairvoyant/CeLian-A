@@ -1,10 +1,14 @@
+"""问题一：拟合 40 块验证电池第 151—200 循环的 SOH 斜率。"""
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 
-SOURCE = "cycle_train.csv"
-SUMMARY = "battery_summary.csv"
-OUTPUT = "validation_40_batteries_slope_151_200.csv"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "csv" / "cycle_train.csv"
+SUMMARY = ROOT / "csv" / "battery_summary.csv"
+OUTPUT = ROOT / "csv" / "validation_40_batteries_slope_151_200.csv"
 
 
 data = pd.read_csv(SOURCE)

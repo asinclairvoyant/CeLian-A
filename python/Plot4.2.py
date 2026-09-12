@@ -1,4 +1,4 @@
-"""Plot Bootstrap selection stability for the three empirical Pareto candidates."""
+"""问题四：绘制实证 Pareto 与膝点 Bootstrap 选择稳定性。"""
 
 from pathlib import Path
 
@@ -27,8 +27,13 @@ for font_path in (
 def main() -> None:
     stability = pd.read_csv(INPUT)
     mapping = pd.read_csv(MAPPING)[["code", "policy"]]
-    data = mapping.merge(stability, on="policy", how="inner").set_index("code")
-    data = data.loc[["P5", "P6", "P4"]]
+    candidate_order = [
+        "5C_67PER_4C_NEWSTRUCTURE",
+        "5_3C_54PER_4C_NEWSTRUCTURE",
+        "4_8C_80PER_4_8C_NEWSTRUCTURE",
+    ]
+    data = mapping.merge(stability, on="policy", how="inner").set_index("policy")
+    data = data.loc[candidate_order].reset_index().set_index("code")
 
     labels = data.index.to_list()
     pareto = data["p_pareto"].to_numpy() * 100
@@ -56,10 +61,6 @@ def main() -> None:
     ax.set_xticks(x, labels)
     ax.set_ylabel("Probability (%)")
     ax.set_ylim(0, 100)
-    ax.set_title(
-        "实测 Pareto 候选的 Bootstrap 选择稳定性",
-        fontfamily=ZH_FONT, fontsize=16, pad=14,
-    )
     ax.grid(axis="y", linestyle="--", alpha=0.25)
     ax.set_axisbelow(True)
     legend = ax.legend(loc="upper right", frameon=True)

@@ -1,14 +1,15 @@
+"""问题一：计算逐电池充电时间趋势指标并绘制 49 块电池轨迹图。"""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 from scipy.stats import linregress, spearmanr
 
 
-SOURCE_PATH = Path("cycle_train.csv")
-METRICS_PATH = Path("chargetime_trend_metrics_by_battery.csv")
-FIGURE_PATH = Path("chargetime_trends_49_batteries.png")
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_PATH = ROOT / "csv" / "cycle_train.csv"
+METRICS_PATH = ROOT / "csv" / "chargetime_trend_metrics_by_battery.csv"
+FIGURE_PATH = ROOT / "chargetime_trends_49_batteries.png"
 
 
 def main() -> None:

@@ -1,4 +1,4 @@
-"""Plot Q3 leave-one-battery-out predictions against cycles 151--200 observations."""
+"""问题三：绘制 40 块验证电池第 151—200 循环预测与实测对比。"""
 
 from pathlib import Path
 
@@ -7,8 +7,9 @@ import numpy as np
 import pandas as pd
 
 
-INPUT = Path("q3_results/feature_ablation_cv_predictions.csv")
-OUTPUT = Path("q3_results/validation_40_batteries_predicted_vs_actual.png")
+ROOT = Path(__file__).resolve().parents[1]
+INPUT = ROOT / "q3_results" / "feature_ablation_cv_predictions.csv"
+OUTPUT = ROOT / "q3_results" / "validation_40_batteries_predicted_vs_actual.png"
 MODEL = "P_rho_strategy"
 
 data = pd.read_csv(INPUT)

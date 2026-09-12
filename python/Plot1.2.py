@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""绘制 49 块电池去除离群点后的 SOH_smooth 散点图。"""
+"""问题一：绘制 49 块电池及九种策略的平滑 SOH 曲线。"""
 
 from pathlib import Path
+import os
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -9,12 +10,14 @@ import numpy as np
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parent
-INPUT = ROOT / "cycle_train.csv"
+ROOT = Path(__file__).resolve().parents[1]
+INPUT = ROOT / "csv" / "cycle_train.csv"
 OUTPUT = ROOT / "SOH_smooth"
-# 默认不重新生成 battery 1–49 的单独散点图。
-# 如需重新生成，手动改为 True。
-GENERATE_INDIVIDUAL_PLOTS = False
+# 完整主控默认重建 49 张单电池图；中文批量重绘时跳过，避免图集重复。
+GENERATE_INDIVIDUAL_PLOTS = (
+    os.environ.get("GENERATE_INDIVIDUAL_PLOTS", "1") == "1"
+    and os.environ.get("LOCALIZE_MODE") != "1"
+)
 
 
 def outlier_mask(values: pd.Series) -> pd.Series:
@@ -35,6 +38,8 @@ def outlier_mask(values: pd.Series) -> pd.Series:
 
 def plot_individual_batteries(data: pd.DataFrame) -> None:
     """单独生成 battery 1–49 的 SOH_smooth 散点图。"""
+    individual_output = OUTPUT / "49bats"
+    individual_output.mkdir(parents=True, exist_ok=True)
     for battery_id, group in data.groupby("battery_id", sort=True):
         clean = group.loc[~outlier_mask(group["SOH_smooth"])]
         fig, ax = plt.subplots(figsize=(10, 7), dpi=180)
@@ -49,7 +54,10 @@ def plot_individual_batteries(data: pd.DataFrame) -> None:
         ax.tick_params(axis="both", labelsize=11)
         ax.margins(x=0.025, y=0.08)
         fig.tight_layout()
-        fig.savefig(OUTPUT / f"battery_{int(battery_id)}_SOH_smooth.png", bbox_inches="tight")
+        fig.savefig(
+            individual_output / f"battery_{int(battery_id)}_SOH_smooth.png",
+            bbox_inches="tight",
+        )
         plt.close(fig)
 
 
@@ -372,6 +380,11 @@ def main() -> None:
         OUTPUT / "mean_SOH_smooth_9_policies_complete_200_cycle_without_battery_1_cycle_21_200.png"
     )
     fig.savefig(complete_without_b1_21_200_path, bbox_inches="tight")
+    # 兼容早期版本已用于论文的文件名。
+    fig.savefig(
+        OUTPUT / "mean_SOH_smooth_9_policies_cycle_21_200(del1).png",
+        bbox_inches="tight",
+    )
     plt.close(fig)
 
     if GENERATE_INDIVIDUAL_PLOTS:

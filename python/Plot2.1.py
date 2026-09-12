@@ -1,4 +1,4 @@
-"""Draw the standalone standardized SOC-interval effects panel."""
+"""问题二：绘制标准化高、低 SOC 区间倍率暴露效应。"""
 
 from pathlib import Path
 
@@ -6,7 +6,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-OUT = Path("q2_results")
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "q2_results"
 COEFFICIENTS = OUT / "standardized_exposure_coefficients.csv"
 FIGURE = OUT / "q2_standardized_soc_interval_effects.png"
 

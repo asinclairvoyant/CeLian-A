@@ -1,3 +1,4 @@
+"""问题一：绘制九种策略的 dSOH 与 rho 均值及 SEM。"""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -6,8 +7,9 @@ import pandas as pd
 from matplotlib.ticker import ScalarFormatter
 
 
-INPUT = Path("dSOH_rho_by_policy.csv")
-OUTPUT = Path("dSOH_rho_by_policy.png")
+ROOT = Path(__file__).resolve().parents[1]
+INPUT = ROOT / "csv" / "dSOH_rho_by_policy.csv"
+OUTPUT = ROOT / "dSOH_rho_by_policy.png"
 
 
 def main() -> None:

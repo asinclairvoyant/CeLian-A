@@ -1,4 +1,4 @@
-"""Question 4: charging-time/degradation multi-objective optimization.
+"""问题四：充电时间与寿命衰减的多目标优化。
 
 All models are descriptive inside the experimental design region.  The continuous
 search is restricted to the convex hull of the five observed new-structure
@@ -21,6 +21,7 @@ OUT.mkdir(exist_ok=True)
 RNG = np.random.default_rng(20260815)
 
 summary = pd.read_csv(ROOT / "csv/battery_summary.csv")
+initial_policy_order = summary["policy"].drop_duplicates().tolist()
 summary["C1"] = summary.C1.fillna(summary.C2)
 summary["q"] = summary.Q1 / 100
 summary["S_new"] = summary.policy.str.contains("NEWSTRUCTURE").astype(int)
@@ -227,7 +228,7 @@ boot.value_counts(["C1","q","C2"]).rename("count").reset_index().to_csv(
     OUT / "bootstrap_strategy_frequencies.csv", index=False)
 
 # Main figure: only the nine observed strategies and their empirical Pareto front.
-plot_emp=emp.copy().sort_values("policy").reset_index(drop=True)
+plot_emp=emp.set_index("policy").loc[initial_policy_order].reset_index()
 plot_emp["code"]=[f"P{i+1}" for i in range(len(plot_emp))]
 plot_emp[["code","policy","C1","q","C2"]].to_csv(OUT/"empirical_figure_policy_mapping.csv",index=False)
 fig,ax=plt.subplots(figsize=(8,5.6))
@@ -248,7 +249,11 @@ fig,ax=plt.subplots(figsize=(7,5)); ax.scatter(allc["T"],allc.D*1e5,s=5,alpha=.1
 ax.plot(front["T"],front.D*1e5,"o-",ms=3,label="Pareto front")
 k=front.loc[front.is_knee.astype(bool)].iloc[0]; ax.scatter(k["T"],k.D*1e5,s=100,marker="*",label="knee")
 ax.set(xlabel="Predicted charge time (min)",ylabel=r"Degradation $D\times10^5$",title="Time–degradation Pareto frontier")
-ax.legend(); fig.tight_layout(); fig.savefig(OUT/"continuous_model_pareto_auxiliary.png",dpi=220); plt.close(fig)
+ax.legend(); fig.tight_layout()
+fig.savefig(OUT/"continuous_model_pareto_auxiliary.png",dpi=220)
+# 保留早期版本使用的文件名，使历史论文引用仍可完整复现。
+fig.savefig(OUT/"pareto_front.png",dpi=220)
+plt.close(fig)
 
 metrics = {"time_R2":fit_T.rsquared,"time_RMSE":float(np.sqrt(np.mean(fit_T.resid**2))),
            "model_A_R2":fit_A.rsquared,"model_B_R2":fit_B.rsquared,

@@ -1,13 +1,15 @@
+"""问题一：统计并绘制逐策略平均充电时间及 SEM 误差棒。"""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
 
-SOURCE_PATH = Path("cycle_train.csv")
-SUMMARY_PATH = Path("cycle_train_chargetime_sem_by_policy.csv")
-PNG_PATH = Path("chargetime_mean_sem_by_policy.png")
-PDF_PATH = Path("chargetime_mean_sem_by_policy.pdf")
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_PATH = ROOT / "csv" / "cycle_train.csv"
+SUMMARY_PATH = ROOT / "csv" / "cycle_train_chargetime_sem_by_policy.csv"
+PNG_PATH = ROOT / "chargetime_mean_sem_by_policy.png"
+PDF_PATH = ROOT / "chargetime_mean_sem_by_policy.pdf"
 
 
 def main() -> None:

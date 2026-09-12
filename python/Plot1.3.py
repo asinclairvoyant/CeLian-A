@@ -1,12 +1,14 @@
+"""问题一：绘制逐电池平均充电时间及 SEM 误差棒。"""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
 
-DATA_PATH = Path("cycle_train_chargetime_sem_by_battery.csv")
-PNG_PATH = Path("chargetime_mean_sem_by_battery.png")
-PDF_PATH = Path("chargetime_mean_sem_by_battery.pdf")
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "csv" / "cycle_train_chargetime_sem_by_battery.csv"
+PNG_PATH = ROOT / "chargetime_mean_sem_by_battery.png"
+PDF_PATH = ROOT / "chargetime_mean_sem_by_battery.pdf"
 
 
 def main() -> None:

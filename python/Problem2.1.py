@@ -1,4 +1,4 @@
-"""Question 2: charging-policy parameters versus battery degradation rho.
+"""问题二：充电策略参数与电池衰减指标 rho 的统计建模。
 
 Inputs
 ------
@@ -25,7 +25,8 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 SEED = 20260814
 N_BOOT = 10000
 N_CLUSTER_BOOT = 10000
-OUT = Path("q2_results")
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "q2_results"
 OUT.mkdir(exist_ok=True)
 
 
@@ -136,8 +137,8 @@ def policy_cluster_bootstrap(frame, columns, derived=None):
     return pd.DataFrame(rows)
 
 
-summary = pd.read_csv("battery_summary.csv")
-rho = pd.read_csv("dSOH_49_batteries_window130_150.csv")
+summary = pd.read_csv(ROOT / "csv" / "battery_summary.csv")
+rho = pd.read_csv(ROOT / "csv" / "dSOH_49_batteries_window130_150.csv")
 keep = ["battery_id", "policy", "C1", "Q1", "C2"]
 data = summary[keep].merge(rho[["battery_id", "rho"]], on="battery_id", validate="one_to_one")
 
@@ -155,7 +156,8 @@ data["rho5"] = 1e5 * data["rho"]
 data.to_csv(OUT / "q2_model_data.csv", index=False)
 
 # 1. Omnibus policy test and pairwise post-hoc comparisons.
-policy_order = data.groupby("policy", sort=False)["rho"].mean().sort_values().index.tolist()
+# 策略编号固定采用原始数据中的首次出现顺序，不随衰减统计量重排。
+policy_order = data["policy"].drop_duplicates().tolist()
 samples = [data.loc[data["policy"].eq(p), "rho"] for p in policy_order]
 H, p_kw = stats.kruskal(*samples)
 eps2 = max(0, (H - len(samples) + 1) / (len(data) - len(samples)))
@@ -190,7 +192,6 @@ for i in range(len(policy_order)):
             label = f"{p_adj:.3f}" + ("*" if p_adj < 0.05 else "")
         ax_dunn.text(j, i, label, ha="center", va="center", fontsize=8,
                      color="white" if score[i, j] > 1.25 else "black")
-ax_dunn.set_title("Dunn pairwise comparisons with Holm adjustment")
 ax_dunn.set_xlabel("Charging policy")
 ax_dunn.set_ylabel("Charging policy")
 cbar_dunn = fig_dunn.colorbar(image_dunn, ax=ax_dunn, fraction=.046, pad=.04)
@@ -286,8 +287,7 @@ ordered = policy_stats.set_index("policy").loc[policy_order].reset_index()
 axes[0].boxplot([data.loc[data.policy.eq(p), "rho5"] for p in policy_order],
                 tick_labels=[f"P{i+1}" for i in range(9)], showmeans=True)
 axes[0].set_ylabel("Degradation metric 10⁵ρ")
-axes[0].set_xlabel("Policy (ordered by mean degradation)")
-axes[0].set_title(f"Policy comparison: Kruskal-Wallis p={p_kw:.3g}")
+axes[0].set_xlabel("Charging policy")
 axes[0].grid(axis="y", alpha=.25)
 
 terms = ["E_low_z", "E_high_z"]
@@ -297,7 +297,6 @@ axes[1].errorbar([0, 1], point, yerr=[point-ci[0], ci[1]-point], fmt="o", capsiz
 axes[1].axhline(0, color="black", lw=.8)
 axes[1].set_xticks([0, 1], ["Low-SOC exposure", "High-SOC exposure"])
 axes[1].set_ylabel("Standardized coefficient (HC3 95% CI)")
-axes[1].set_title("Standardized SOC-interval effects")
 axes[1].grid(axis="y", alpha=.25)
 fig.savefig(OUT / "q2_policy_and_exposure.png", dpi=300, bbox_inches="tight")
 plt.close(fig)

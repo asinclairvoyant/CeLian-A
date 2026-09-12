@@ -1,3 +1,6 @@
+"""问题一：验证早期 rho 与第 151—200 循环 SOH 斜率的一致性。"""
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -5,12 +8,13 @@ from matplotlib.ticker import ScalarFormatter
 from scipy import stats
 
 
-SLOPE_INPUT = "validation_40_batteries_slope_151_200.csv"
-RHO_INPUT = "dSOH_49_batteries_window130_150.csv"
-POLICY_INPUT = "dSOH_rho_by_policy_window130_150.csv"
-MERGED_OUTPUT = "validation_40_batteries_rho_and_slope.csv"
-PLOT_OUTPUT = "validation_battery_rho_vs_slope.png"
-CORRELATION_OUTPUT = "validation_battery_rho_slope_correlations.csv"
+ROOT = Path(__file__).resolve().parents[1]
+SLOPE_INPUT = ROOT / "csv" / "validation_40_batteries_slope_151_200.csv"
+RHO_INPUT = ROOT / "csv" / "dSOH_49_batteries_window130_150.csv"
+POLICY_INPUT = ROOT / "csv" / "dSOH_rho_by_policy_window130_150.csv"
+MERGED_OUTPUT = ROOT / "csv" / "validation_40_batteries_rho_and_slope.csv"
+PLOT_OUTPUT = ROOT / "validation_battery_rho_vs_slope.png"
+CORRELATION_OUTPUT = ROOT / "csv" / "validation_battery_rho_slope_correlations.csv"
 
 
 slopes = pd.read_csv(SLOPE_INPUT)

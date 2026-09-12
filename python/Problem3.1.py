@@ -1,4 +1,4 @@
-"""Question 3 battery SOH and 80%-SOH lifetime prediction.
+"""问题三：基于早期循环特征预测 SOH 与 80% SOH 循环寿命。
 
 Implements the workflow in 问题3.pdf:
 early degradation features -> standardized health index P -> rho/amplitude proxy

@@ -1,14 +1,18 @@
+"""问题一：按第 130—150 循环窗口计算逐电池与逐策略衰减指标。"""
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import ScalarFormatter
 
 
-SOURCE = "cycle_train.csv"
-SUMMARY = "battery_summary.csv"
-BATTERY_OUTPUT = "dSOH_49_batteries_window130_150.csv"
-POLICY_OUTPUT = "dSOH_rho_by_policy_window130_150.csv"
-PLOT_OUTPUT = "dSOH_rho_by_policy_window130_150.png"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "csv" / "cycle_train.csv"
+SUMMARY = ROOT / "csv" / "battery_summary.csv"
+BATTERY_OUTPUT = ROOT / "csv" / "dSOH_49_batteries_window130_150.csv"
+POLICY_OUTPUT = ROOT / "csv" / "dSOH_rho_by_policy_window130_150.csv"
+PLOT_OUTPUT = ROOT / "dSOH_rho_by_policy_window130_150.png"
 
 
 data = pd.read_csv(SOURCE)
@@ -47,6 +51,7 @@ if not np.isfinite(battery["rho"]).all():
 
 battery = battery.sort_values("battery_id")
 battery.to_csv(BATTERY_OUTPUT, index=False, float_format="%.12f")
+battery.to_csv(ROOT / BATTERY_OUTPUT.name, index=False, float_format="%.12f")
 
 merged = summary[["battery_id", "policy"]].merge(
     battery[["battery_id", "dSOH", "rho"]], on="battery_id", validate="one_to_one"
@@ -65,6 +70,7 @@ policy = (
     .reset_index()
 )
 policy.to_csv(POLICY_OUTPUT, index=False, float_format="%.12f")
+policy.to_csv(ROOT / POLICY_OUTPUT.name, index=False, float_format="%.12f")
 
 labels = [f"P{i}" for i in range(1, len(policy) + 1)]
 x = np.arange(len(policy))

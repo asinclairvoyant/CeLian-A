@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""从 cycle_train.csv 中绘制 battery_id=1 的三张循环曲线图（SVG）。"""
+"""问题一：绘制 Battery 1 的 SOH、容量与充电时间 SVG 图。"""
 
 import csv
 import html
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
-CSV_PATH = ROOT / "cycle_train.csv"
+ROOT = Path(__file__).resolve().parents[1]
+CSV_PATH = ROOT / "csv" / "cycle_train.csv"
 BATTERY_ID = "1"
 
 
